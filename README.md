@@ -15,9 +15,16 @@ Install from the [AUR](https://aur.archlinux.org/packages/amdgpu-fan/) using you
     $ cd amdgpu-fan
     $ makepkg -si
 
+### Using uv
+You can also install using uv:
+
+.. code-block::
+
+    $ uv pip install .
+
 ## Usage:
-`$ sudo amdgpu-fan`  
-Start the daemon with `$ sudo systemctl start amdgpu-fan`  
+`$ sudo amdgpu-fan`
+Start the daemon with `$ sudo systemctl start amdgpu-fan`
 Make it with run at startup with `$ sudo systemctl enable amdgpu-fan`
 
 

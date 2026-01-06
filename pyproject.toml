@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=45", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "amdgpu-fan"
+version = "0.0.24"
+description = "amdgpu fan controller"
+readme = "README.md"
+license = "GPL-2.0"
+authors = [
+    {name = "Max Chesterfield", email = "chestm007@hotmail.com"},
+]
+maintainers = [
+    {name = "Max Chesterfield", email = "chestm007@hotmail.com"},
+]
+urls = {repository = "https://github.com/chestm007/amdgpu-fan"}
+requires-python = ">=3.7"
+dependencies = [
+    "pyyaml>=5.1.0",
+    "numpy",
+]
+
+[project.scripts]
+amdgpu-fan = "amdgpu_fan.controller:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["amdgpu_fan*"]
