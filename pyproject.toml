@@ -27,3 +27,8 @@ amdgpu-fan = "amdgpu_fan.controller:main"
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["amdgpu_fan*"]
+
+[dependency-groups]
+dev = [
+    "pytest>=7.4.4",
+]
