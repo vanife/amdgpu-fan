@@ -8,15 +8,23 @@ HWMON_DIR = 'device/hwmon'
 
 
 class Card:
-    HWMON_REGEX = r'^hwmon\d$'
+    HWMON_REGEX = r'^hwmon\d+$'
 
     def __init__(self, card_identifier):
         self._identifier = card_identifier
 
-        for node in os.listdir(os.path.join(ROOT_DIR, self._identifier, HWMON_DIR)):
-            if re.match(self.HWMON_REGEX, node):
-                self._monitor = node
-        self._endpoints = self._load_endpoints()
+        _hwmon = os.path.join(ROOT_DIR, self._identifier, HWMON_DIR)
+        if os.path.exists(_hwmon):
+            for node in os.listdir(os.path.join(ROOT_DIR, self._identifier, HWMON_DIR)):
+                if re.match(self.HWMON_REGEX, node):
+                    self._monitor = node
+                else:
+                    logger.info(f'skipping card: {self._identifier} as it has no hwmon/hwmonD sub-directory')
+            self._endpoints = self._load_endpoints()
+        else:
+            logger.info(f'skipping card: {self._identifier} as it has no hwmon directory')
+            self._monitor = None
+            self._endpoints = {}
 
     def verify_card(self):
         for endpoint in ('temp1_input', 'pwm1_max', 'pwm1_min', 'pwm1_enable', 'pwm1'):
@@ -84,7 +92,7 @@ class Card:
 
 
 class Scanner:
-    CARD_REGEX = r'^card\d$'
+    CARD_REGEX = r'^card\d+$'
 
     def __init__(self, cards=None):
         self.cards = self._get_cards(cards)
@@ -95,10 +103,11 @@ class Scanner:
         :return: a list of initialized Card objects
         """
         cards = {}
-        for node in os.listdir(ROOT_DIR):
+        for node in sorted(os.listdir(ROOT_DIR)):
             if re.match(self.CARD_REGEX, node):
                 logger.info(f'Found possible GPU at {ROOT_DIR}/{node}.')
                 if cards_to_scan and node.lower() not in [c.lower() for c in cards_to_scan]:
+                    logger.info(f'Skipping GPU at {ROOT_DIR}/{node} as its not in the user specified list.')
                     continue
                 _card = Card(node)
                 if not _card.verify_card():

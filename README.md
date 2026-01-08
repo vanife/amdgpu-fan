@@ -38,7 +38,7 @@ Edit `/etc/amdgpu-fan.yml` to create the desired fan curve
 
     # optional
     # cards:  # can be any card returned from
-    #         # ls /sys/class/drm | grep "^card[[:digit:]]$"
+    #         # ls /sys/class/drm | grep "^card[[:digit:]]*$"
     # - card0
 
     # optional

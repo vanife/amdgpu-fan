@@ -113,7 +113,7 @@ speed_matrix:
 - [80, 100]
 
 # optional
-# cards:  # can be any card returned from `ls /sys/class/drm | grep "^card[[:digit:]]$"`
+# cards:  # can be any card returned from `ls /sys/class/drm | grep "^card[[:digit:]]*$"`
 # - card0
 
 # optional
