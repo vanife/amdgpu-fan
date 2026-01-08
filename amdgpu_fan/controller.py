@@ -103,7 +103,7 @@ def main():
 
     default_fan_config = '''#Fan Control Matrix. [<Temp in C>,<Fanspeed in %>]
 speed_matrix:
-- [0, 0]
+- [0, 4]
 - [30, 33]
 - [45, 50]
 - [60, 66]
