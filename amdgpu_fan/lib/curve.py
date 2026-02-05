@@ -5,6 +5,7 @@ class Curve:
     """
     creates a fan curve based on user defined points
     """
+
     def __init__(self, points: list):
         self.points = np.array(points)
         self.temps = self.points[:, 0]
@@ -20,7 +21,7 @@ class Curve:
         return np.interp(x=temp, xp=self.temps, fp=self.speeds)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     c = Curve([[10, 10], [20, 20], [30, 30], [70, 80], [80, 100]])
     print(c.get_speed(60))
     print(c.get_speed(50))

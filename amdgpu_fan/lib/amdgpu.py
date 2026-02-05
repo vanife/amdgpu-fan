@@ -3,12 +3,12 @@ import re
 import sys
 from amdgpu_fan import LOGGER as logger
 
-ROOT_DIR = '/sys/class/drm'
-HWMON_DIR = 'device/hwmon'
+ROOT_DIR = "/sys/class/drm"
+HWMON_DIR = "device/hwmon"
 
 
 class Card:
-    HWMON_REGEX = r'^hwmon\d+$'
+    HWMON_REGEX = r"^hwmon\d+$"
 
     def __init__(self, card_identifier):
         self._identifier = card_identifier
@@ -19,66 +19,76 @@ class Card:
                 if re.match(self.HWMON_REGEX, node):
                     self._monitor = node
                 else:
-                    logger.info(f'skipping card: {self._identifier} as it has no hwmon/hwmonD sub-directory')
+                    logger.info(
+                        f"skipping card: {self._identifier} as it has no hwmon/hwmonD sub-directory"
+                    )
             self._endpoints = self._load_endpoints()
         else:
-            logger.info(f'skipping card: {self._identifier} as it has no hwmon directory')
+            logger.info(
+                f"skipping card: {self._identifier} as it has no hwmon directory"
+            )
             self._monitor = None
             self._endpoints = {}
 
     def verify_card(self):
-        for endpoint in ('temp1_input', 'pwm1_max', 'pwm1_min', 'pwm1_enable', 'pwm1'):
+        for endpoint in ("temp1_input", "pwm1_max", "pwm1_min", "pwm1_enable", "pwm1"):
             if endpoint not in self._endpoints:
 
-                if endpoint == 'pwm1_min':
-                    logger.info(f'skipping card: {self._identifier} as its missing endpoint {endpoint} and is likely'
-                                f' onboard')
+                if endpoint == "pwm1_min":
+                    logger.info(
+                        f"skipping card: {self._identifier} as its missing endpoint {endpoint} and is likely"
+                        f" onboard"
+                    )
                 else:
-                    logger.info(f'skipping card: {self._identifier} as its missing endpoint {endpoint}')
+                    logger.info(
+                        f"skipping card: {self._identifier} as its missing endpoint {endpoint}"
+                    )
                 return False
         return True
 
     def _load_endpoints(self):
         _endpoints = {}
-        _dir =os.path.join(ROOT_DIR, self._identifier, HWMON_DIR, self._monitor)
+        _dir = os.path.join(ROOT_DIR, self._identifier, HWMON_DIR, self._monitor)
         for endpoint in os.listdir(_dir):
-            if endpoint not in ('device', 'power', 'subsystem', 'uevent'):
+            if endpoint not in ("device", "power", "subsystem", "uevent"):
                 _endpoints[endpoint] = os.path.join(_dir, endpoint)
         return _endpoints
 
     def read_endpoint(self, endpoint):
-        with open(self._endpoints[endpoint], 'r') as e:
+        with open(self._endpoints[endpoint], "r") as e:
             return e.read()
 
     def write_endpoint(self, endpoint, data):
         try:
-            with open(self._endpoints[endpoint], 'w') as e:
+            with open(self._endpoints[endpoint], "w") as e:
                 return e.write(str(data))
         except PermissionError:
-            logger.error(f'Failed writing to sysfs file "{self._endpoints[endpoint]}", are you sure your running as root?')
+            logger.error(
+                f'Failed writing to sysfs file "{self._endpoints[endpoint]}", are you sure your running as root?'
+            )
             sys.exit(1)
 
     @property
     def fan_speed(self):
         try:
-            return int(int(self.read_endpoint('pwm1')) * 100 / self.fan_max)
+            return int(int(self.read_endpoint("pwm1")) * 100 / self.fan_max)
         except KeyError:  # better to return no speed then explode
             return 0
 
     @property
     def gpu_temp(self):
-        return float(self.read_endpoint('temp1_input')) / 1000
+        return float(self.read_endpoint("temp1_input")) / 1000
 
     @property
     def fan_max(self):
-        return int(self.read_endpoint('pwm1_max'))
+        return int(self.read_endpoint("pwm1_max"))
 
     @property
     def fan_min(self):
-        return int(self.read_endpoint('pwm1_min'))
+        return int(self.read_endpoint("pwm1_min"))
 
     def set_system_controlled_fan(self, state):
-        self.write_endpoint('pwm1_enable', 0 if state else 1)
+        self.write_endpoint("pwm1_enable", 0 if state else 1)
 
     def set_fan_speed(self, speed):
         if speed >= 100:
@@ -88,11 +98,11 @@ class Card:
         else:
             speed = self.fan_max * speed / 100
         self.set_system_controlled_fan(False)
-        return self.write_endpoint('pwm1', int(speed))
+        return self.write_endpoint("pwm1", int(speed))
 
 
 class Scanner:
-    CARD_REGEX = r'^card\d+$'
+    CARD_REGEX = r"^card\d+$"
 
     def __init__(self, cards=None):
         self.cards = self._get_cards(cards)
@@ -105,19 +115,25 @@ class Scanner:
         cards = {}
         for node in sorted(os.listdir(ROOT_DIR)):
             if re.match(self.CARD_REGEX, node):
-                logger.info(f'Found possible GPU at {ROOT_DIR}/{node}.')
-                if cards_to_scan and node.lower() not in [c.lower() for c in cards_to_scan]:
-                    logger.info(f'Skipping GPU at {ROOT_DIR}/{node} as its not in the user specified list.')
+                logger.info(f"Found possible GPU at {ROOT_DIR}/{node}.")
+                if cards_to_scan and node.lower() not in [
+                    c.lower() for c in cards_to_scan
+                ]:
+                    logger.info(
+                        f"Skipping GPU at {ROOT_DIR}/{node} as its not in the user specified list."
+                    )
                     continue
                 _card = Card(node)
                 if not _card.verify_card():
-                    logger.info(f'GPU not suitable for this software. If you are sure its an AMD card, please create an issue.')
+                    logger.info(
+                        f"GPU not suitable for this software. If you are sure its an AMD card, please create an issue."
+                    )
                     continue
                 cards[node] = _card
         return cards
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     CMD_HELP = """
     usage: python amdgpu.py [COMMAND] [CARD] [ARGS]
 
@@ -137,9 +153,13 @@ if __name__ == '__main__':
                 100 = max, 0 = off, 'auto' = system controlled
             """
     args = sys.argv[1:]
-    if '--help' in args or '-h' in args or len(args) == 0\
-            or args[0] not in ('--get', '--set-speed')\
-            or (args[0] == '--get' and (args[2] not in ('fan_speed', 'gpu_temp'))):
+    if (
+        "--help" in args
+        or "-h" in args
+        or len(args) == 0
+        or args[0] not in ("--get", "--set-speed")
+        or (args[0] == "--get" and (args[2] not in ("fan_speed", "gpu_temp")))
+    ):
         print(CMD_HELP)
         sys.exit(1)
 
@@ -153,14 +173,14 @@ if __name__ == '__main__':
 
     scanner = Scanner()
 
-    if command == '--get':
-        if arg == 'fan_speed':
+    if command == "--get":
+        if arg == "fan_speed":
             print(scanner.cards.get(card).fan_speed)
-        elif arg == 'gpu_temp':
+        elif arg == "gpu_temp":
             print(scanner.cards.get(card).gpu_temp)
 
-    elif command == '--set-speed':
-        if arg == 'auto':
+    elif command == "--set-speed":
+        if arg == "auto":
             scanner.cards.get(card).set_system_controlled_fan(True)
         else:
             print(scanner.cards.get(card).set_fan_speed(arg))
